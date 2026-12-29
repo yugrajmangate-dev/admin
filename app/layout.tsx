@@ -4,6 +4,7 @@ import "./globals.css";
 
 import { AuthBootstrap } from "@/components/auth-bootstrap";
 import { GlobalLayoutWrapper } from "@/components/global-layout-wrapper";
+import { Toaster } from "sonner";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -38,6 +39,7 @@ export default function RootLayout({
         <GlobalLayoutWrapper>
           {children}
         </GlobalLayoutWrapper>
+        <Toaster richColors position="top-right" />
       </body>
     </html>
   );

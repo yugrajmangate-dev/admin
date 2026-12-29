@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
-import { doc, setDoc, collection, addDoc } from "firebase/firestore";
+import { collection, addDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
+import { getOrCreateRole } from "@/lib/user-profile";
 import { toast } from "sonner";
 import { UtensilsCrossed, ChevronRight, Store, MapPin, Check, ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -40,9 +41,7 @@ export default function RegisterPage() {
     try {
       const credential = await createUserWithEmailAndPassword(auth, email, password);
       const uid = credential.user.uid;
-      if (db) {
-        await setDoc(doc(db, "users", uid), { uid, email, role: "vendor", createdAt: new Date().toISOString() });
-      }
+      if (db) await getOrCreateRole(credential.user);
       setRegisteredUid(uid);
       setStep(2);
       toast.success("Account created! Now set up your restaurant.");
@@ -60,11 +59,7 @@ export default function RegisterPage() {
       const provider = new GoogleAuthProvider();
       const credential = await signInWithPopup(auth, provider);
       const uid = credential.user.uid;
-      if (db) {
-        await setDoc(doc(db, "users", uid), {
-          uid, email: credential.user.email, role: "vendor", createdAt: new Date().toISOString()
-        }, { merge: true });
-      }
+      if (db) await getOrCreateRole(credential.user);
       setEmail(credential.user.email || "");
       setRegisteredUid(uid);
       setStep(2);

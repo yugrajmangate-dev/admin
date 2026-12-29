@@ -73,9 +73,17 @@ DineUp is a premium, hyper-local restaurant discovery and reservation concept bu
 - Without `OPENAI_API_KEY`, the Baymax route returns a clear setup error in the chat window.
 - Remote restaurant photography is loaded from Unsplash via the image allowlist in [next.config.ts](next.config.ts).
 
+## Admin access and database rules
+
+- New accounts are always vendors. To make a super admin, open Firebase Console → Firestore →
+  `users` → the user's document, and set `role` to `super_admin`. The app cannot do this itself.
+- The rules are in `firestore.rules`. Publish them with `npx firebase-tools deploy --only firestore:rules`.
+- `npm run test:rules` checks them on a local emulator (needs Java 11 or newer).
+
 ## Scripts
 
 - `npm run dev`
 - `npm run build`
 - `npm run lint`
+- `npm run test:rules`
 - `npm run start`

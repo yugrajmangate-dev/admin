@@ -19,6 +19,3 @@ export const useAdminStore = create<AdminStore>((set) => ({
   setUser: (uid, email) => set({ uid, email }),
   clearUser: () => set({ role: null, uid: null, email: null }),
 }));
-
-// Email(s) that are hardcoded as super admins
-export const SUPER_ADMIN_EMAILS = ["main@admin.com"];

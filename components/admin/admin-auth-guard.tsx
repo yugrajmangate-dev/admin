@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { onAuthStateChanged, type User } from "firebase/auth";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "@/lib/firebase";
-import { useAdminStore, SUPER_ADMIN_EMAILS } from "@/lib/admin-store";
+import { useAdminStore } from "@/lib/admin-store";
+import { getOrCreateRole } from "@/lib/user-profile";
 
 export function AdminAuthGuard({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const router = useRouter();
   const { role, setRole, setUser, clearUser } = useAdminStore();
 
@@ -29,26 +30,11 @@ export function AdminAuthGuard({ children }: { children: React.ReactNode }) {
       // Set basic user info
       setUser(currentUser.uid, currentUser.email || "");
 
-      // Determine role: super admin by email, else check/create Firestore doc
-      if (currentUser.email && SUPER_ADMIN_EMAILS.includes(currentUser.email)) {
-        setRole("super_admin");
-      } else {
-        if (db) {
-          const userDocRef = doc(db, "users", currentUser.uid);
-          const userDoc = await getDoc(userDocRef);
-          if (userDoc.exists()) {
-            setRole(userDoc.data().role as "vendor" | "super_admin");
-          } else {
-            // First time login - create vendor profile
-            await setDoc(userDocRef, {
-              uid: currentUser.uid,
-              email: currentUser.email,
-              role: "vendor",
-              createdAt: new Date().toISOString(),
-            });
-            setRole("vendor");
-          }
-        }
+      try {
+        setRole(db ? await getOrCreateRole(currentUser) : null);
+      } catch (error) {
+        console.error("Could not load the user profile:", error);
+        setFailed(true);
       }
 
       setLoading(false);
@@ -64,6 +50,14 @@ export function AdminAuthGuard({ children }: { children: React.ReactNode }) {
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-[#FF4F5A]" />
           <p className="text-sm text-slate-400 font-medium">Verifying access...</p>
         </div>
+      </div>
+    );
+  }
+
+  if (failed) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-gray-50">
+        <p className="text-sm text-slate-500">Could not check your access. Please reload the page.</p>
       </div>
     );
   }
