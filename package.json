@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:rules": "npx firebase-tools@13 emulators:exec --only firestore --project demo-dineup \"node --test tests/firestore.rules.test.mjs\""
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.41",
@@ -20,12 +21,12 @@
     "@types/matter-js": "^0.20.2",
     "ai": "^6.0.116",
     "clsx": "^2.1.1",
-    "firebase": "^12.10.0",
+    "firebase": "^13.5.1",
     "framer-motion": "^12.35.0",
     "gsap": "^3.14.2",
     "lucide-react": "^0.577.0",
     "matter-js": "^0.20.0",
-    "next": "16.1.6",
+    "next": "16.5.3",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "sonner": "^2.0.7",
@@ -35,6 +36,7 @@
     "zustand": "^5.0.11"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20.19.37",
     "@types/react": "^19",

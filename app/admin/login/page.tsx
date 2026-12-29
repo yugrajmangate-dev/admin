@@ -3,11 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
-import { doc, setDoc, getDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { UtensilsCrossed, KeyRound } from "lucide-react";
 import { toast } from "sonner";
-import { SUPER_ADMIN_EMAILS } from "@/lib/admin-store";
+import { getOrCreateRole } from "@/lib/user-profile";
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState("");
@@ -15,23 +14,13 @@ export default function AdminLoginPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const ensureUserDoc = async (uid: string, userEmail: string) => {
-    if (!db) return;
-    const userRef = doc(db, "users", uid);
-    const snap = await getDoc(userRef);
-    if (!snap.exists()) {
-      const role = SUPER_ADMIN_EMAILS.includes(userEmail) ? "super_admin" : "vendor";
-      await setDoc(userRef, { uid, email: userEmail, role, createdAt: new Date().toISOString() });
-    }
-  };
-
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth) { toast.error("Firebase Auth not initialized"); return; }
     setLoading(true);
     try {
       const cred = await signInWithEmailAndPassword(auth, email, password);
-      await ensureUserDoc(cred.user.uid, cred.user.email || "");
+      if (db) await getOrCreateRole(cred.user);
       toast.success("Welcome back!");
       router.push("/admin/dashboard");
     } catch (error: any) {
@@ -47,7 +36,7 @@ export default function AdminLoginPage() {
     try {
       const provider = new GoogleAuthProvider();
       const cred = await signInWithPopup(auth, provider);
-      await ensureUserDoc(cred.user.uid, cred.user.email || "");
+      if (db) await getOrCreateRole(cred.user);
       toast.success("Signed in with Google!");
       router.push("/admin/dashboard");
     } catch (error: any) {
